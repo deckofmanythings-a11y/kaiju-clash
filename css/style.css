@@ -290,3 +290,70 @@ details.math > summary { cursor: pointer; font-size: 13px; font-weight: 600; col
 /* Arena perks (1.13.0) */
 .arena-up { color: #6fe08a; font-weight: 600; white-space: nowrap; }
 .arena-dn { color: #ff7a7a; font-weight: 600; white-space: nowrap; }
+
+/* ---------- Pre-fight intro card (js/app/intro.js). Timeline: title 0-2.2s, VS card 2.2-4.9s, FIGHT! 4.9-6.3s ---------- */
+.intro { position: fixed; inset: 0; z-index: 60; overflow: hidden; background: #0c0618; cursor: pointer; user-select: none;
+  font-family: 'Bebas Neue', sans-serif; color: #fff; animation: inFade .4s 5.9s forwards; }
+.intro.out-fast { animation: inFade .25s forwards; }
+.intro > div { position: absolute; inset: 0; }
+.in-stars { position: absolute; inset: 0; }
+.in-stars i { position: absolute; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #c9b6ff; animation: inTwinkle 3s ease-in-out infinite alternate; }
+.in-title { background: radial-gradient(ellipse at 50% 55%, #3a1670 0%, #1a0b33 45%, #0c0618 100%); display: grid; place-items: center;
+  animation: inOff .3s 2.2s forwards; }
+.in-zoom { position: absolute; inset: 0; display: grid; place-items: center; font-size: 46vw; line-height: 1; letter-spacing: -.01em; color: #f3ecff;
+  text-shadow: 0 0 60px #8a4dff; animation: inZoom .7s cubic-bezier(.2,.8,.2,1) both; }
+.in-logo { display: flex; flex-direction: column; align-items: center; line-height: .86; opacity: 0;
+  animation: inLogo .5s .7s cubic-bezier(.2,1.4,.4,1) both, inLogoOut .35s 1.95s ease-in forwards; }
+.in-logo b { font-weight: 400; font-size: min(15vw, 22vh); color: #f6efff; text-shadow: 0 0 24px #9b6bff, 0 0 2px #fff; }
+.in-logo b.clash { background: linear-gradient(#ffd27a 0%, #ff9a3a 45%, #ff4d1a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
+  filter: drop-shadow(0 0 18px rgba(255,120,40,.65)); }
+.in-logo span { margin-top: 2.2vh; font: 600 min(2.4vw, 3.4vh)/1 Inter, sans-serif; letter-spacing: .55em; text-transform: uppercase; color: #e9e2ff;
+  opacity: 0; animation: inFadeIn .6s 1.05s forwards; }
+.in-flash { background: #fff; opacity: 0; pointer-events: none; animation: inFlash .45s .55s ease-out, inFlash .4s 4.85s ease-out; z-index: 3; }
+.in-vs { opacity: 0; animation: inOn .01s 2.2s forwards, inOff .2s 4.95s forwards; }
+.in-panel { position: absolute; inset: 0; }
+.in-panel.p0 { background: radial-gradient(circle at 25% 40%, #8a44ff 0%, #5a1fd0 40%, #3a0f99 100%);
+  clip-path: polygon(0 0, 58% 0, 42% 100%, 0 100%); animation: inWipeL .45s 2.2s cubic-bezier(.2,.9,.2,1) both; }
+.in-panel.p1 { background: radial-gradient(circle at 72% 62%, #ffbe3c 0%, #f39a1a 40%, #c96a06 100%);
+  clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%); animation: inWipeR .45s 2.2s cubic-bezier(.2,.9,.2,1) both; }
+.in-side { position: absolute; max-width: 52vw; }
+.in-side.s0 { top: 7vh; left: 3vw; animation: inSlideL .45s 2.4s cubic-bezier(.2,1.2,.3,1) both; }
+.in-side.s1 { bottom: 9vh; right: 3vw; text-align: right; animation: inSlideR .45s 2.55s cubic-bezier(.2,1.2,.3,1) both; }
+.in-name { font-size: min(7.5vw, 13vh, calc(110vw / var(--n))); line-height: .95; white-space: nowrap; text-shadow: 0 3px 0 rgba(0,0,0,.25), 0 0 18px rgba(0,0,0,.25); }
+.in-sub { font: 600 min(1.6vw, 2.6vh)/1.2 Inter, sans-serif; letter-spacing: .3em; text-transform: uppercase; margin-top: .6vh; opacity: 0;
+  animation: inFadeIn .5s 3.05s forwards; }
+.s0 .in-sub { color: #d9c9ff; } .s1 .in-sub { color: #fff1d8; }
+.in-vsword { position: absolute; left: 50%; top: 50%; font-size: min(11vw, 19vh); line-height: 1; transform: translate(-50%,-50%);
+  color: #fff; text-shadow: 0 0 22px #ff5cf0, 0 0 50px rgba(255,120,220,.7); animation: inSlam .5s 2.75s cubic-bezier(.3,1.5,.5,1) both; }
+.in-fight { opacity: 0; display: grid; place-items: center; background: #d8380f; animation: inOn .01s 4.9s forwards; }
+.in-rays { position: absolute; left: 50%; top: 55%; width: 300vmax; height: 300vmax; margin: -150vmax 0 0 -150vmax;
+  background: repeating-conic-gradient(#ff7a2a 0deg 6deg, #b8200a 6deg 12deg); animation: inSpin 8s linear infinite;
+  -webkit-mask: radial-gradient(circle, #000 0, #000 30%, rgba(0,0,0,.7) 60%); mask: radial-gradient(circle, #000 0, #000 30%, rgba(0,0,0,.7) 60%); }
+.in-rays::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,230,170,.85) 0, rgba(255,160,80,.25) 12%, transparent 30%); }
+.in-fightword { position: relative; font-size: min(19vw, 30vh); line-height: 1; color: #fff8ea; transform: rotate(-4deg);
+  text-shadow: 0 5px 0 #c2460c, 0 10px 24px rgba(80,10,0,.55), 0 0 40px rgba(255,220,150,.6); animation: inFight .55s 4.9s cubic-bezier(.2,1.5,.4,1) both; }
+.in-tap { inset: auto 0 2.5vh 0 !important; text-align: center; font: 600 11px/1 Inter, sans-serif; letter-spacing: .3em; text-transform: uppercase;
+  color: rgba(255,255,255,.45); z-index: 4; animation: inFadeIn .5s 1s both; }
+@keyframes inFade { to { opacity: 0; visibility: hidden; } }
+@keyframes inFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes inOn { to { opacity: 1; } }
+@keyframes inOff { to { opacity: 0; visibility: hidden; } }
+@keyframes inTwinkle { from { opacity: .25; } to { opacity: 1; } }
+@keyframes inZoom { 0% { transform: scale(1.6); opacity: 1; filter: blur(0); } 80% { opacity: 1; } 100% { transform: scale(.55); opacity: 0; filter: blur(6px); } }
+@keyframes inLogo { from { opacity: 0; transform: scale(1.35); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes inLogoOut { to { opacity: 0; transform: translateX(-60vw); } }
+@keyframes inFlash { 0% { opacity: 0; } 25% { opacity: .9; } 100% { opacity: 0; } }
+@keyframes inWipeL { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes inWipeR { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes inSlideL { from { opacity: 0; transform: translateX(-40vw); } to { opacity: 1; transform: none; } }
+@keyframes inSlideR { from { opacity: 0; transform: translateX(40vw); } to { opacity: 1; transform: none; } }
+@keyframes inSlam { 0% { opacity: 0; transform: translate(-50%,-50%) scale(4.5) rotate(-8deg); } 60% { opacity: 1; } 100% { opacity: 1; transform: translate(-50%,-50%) scale(1) rotate(0); } }
+@keyframes inFight { 0% { opacity: 0; transform: scale(3) rotate(-4deg); } 100% { opacity: 1; transform: scale(1) rotate(-4deg); } }
+@keyframes inSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .in-rays { animation: none; } .in-stars i { animation: none; } }
+@media (orientation: portrait) {
+  .in-logo b { font-size: 24vw; } .in-logo span { font-size: 3.4vw; }
+  .in-side { max-width: 92vw; } .in-side.s0 { top: 12vh; } .in-side.s1 { bottom: 14vh; }
+  .in-name { font-size: min(14vw, calc(150vw / var(--n))); } .in-sub { font-size: 3vw; }
+  .in-vsword { font-size: 24vw; } .in-fightword { font-size: 26vw; }
+}

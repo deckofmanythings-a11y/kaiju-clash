@@ -8,12 +8,13 @@ import { INJURY_BY_ID, conditionOf, deathChance, healCost, applyInjuries } from 
 import * as codes from './codes.js';
 import * as api from './api.js';
 import { CHANGELOG } from './changelog.js';
+import { playIntro } from './intro.js?v=1';
 import { codexHtml, renderAbilityList, statMath, abilityMath } from './codex.js?v=6';   // versioned: 1.13.0 arena format
 import { FT_ELO, FT_UNLOCK_COST, TUNE_STEP, TUNE_MAX, TUNE_MAX_PTS, tunePointCost, MOD_COST, RETUNE_COST, MODS, MOD_IDS, modAllowed, modAbility, allocNet, isRetune } from '../data/finetune.js?v=2';   // versioned: the 1.11.0 copy may be cached without isRetune
 // Shown in the top bar. Bump on every push, together with the ?v= on main.js in index.html,
 // and add a player-facing entry to js/app/changelog.js.
 // Minor = feature milestone (1.1 online ladder, 1.2 injuries, 1.3 rare enemies), patch = fixes.
-const APP_VERSION = '1.13.0';
+const APP_VERSION = '1.14.0';
 
 // Version line doubles as the changelog button; a dot marks updates you haven't opened yet.
 const SEEN_KEY = 'kb-seen-version';
@@ -553,20 +554,21 @@ async function rankedFight(slot) {
   try { r = await api.call('fight', { slot }); }
   catch (e) { toast(e.message); if (e.status === 401) { me = null; go('auth'); return; } }
   finally { panel.classList.remove('busy'); }
+  const offer = offers?.list?.find(o => o.slot === slot), myElo = active()?.elo;
   offers = null;
   if (!r) { if (screen === 'arena') arena(); return; }
   pendingBoot = r;
   // The server sent no events. Re-simulate locally and confirm we got the exact same fight.
   const { ok, stale, record } = verifyReplay(r.battle);
   if (stale) toast(`Server is on engine v${r.battle.v}, this page is v${ENGINE_VERSION}. Reload to update.`);
-  showBattle(record, { result: r.result, reward: r.reward, elo: r.eloDelta, rated: r.rated, verified: ok, battleId: r.battle.id, aftermath: r.aftermath, salvage: r.salvage, mySide: 0, rare: r.opponentKind === 'rare' });
+  showBattle(record, { result: r.result, reward: r.reward, elo: r.eloDelta, rated: r.rated, verified: ok, battleId: r.battle.id, aftermath: r.aftermath, salvage: r.salvage, mySide: 0, rare: r.opponentKind === 'rare', elos: [myElo, offer?.kind === 'player' ? offer.elo : null], wild: r.opponentKind && r.opponentKind !== 'player' });
 }
 
 function spar(opp, env) {
   const k = active();
   const record = simulateBattle({ seed: randomSeed(), env, a: snap(k, { owner: me.player.name }), b: opp });
   const result = record.winner === 0 ? 'win' : record.winner === 1 ? 'loss' : 'draw';
-  showBattle(record, { result, friendly: true });
+  showBattle(record, { result, friendly: true, elos: [k.elo, null] });
 }
 
 function watchReplay(data, aftermath) {
@@ -714,8 +716,13 @@ function defenseReport() {
 }
 
 // ---------- Battle playback ----------
-function showBattle(record, { result, reward, elo, rated, replay, friendly, verified, battleId, aftermath, salvage, mySide = null, rare = false } = {}) {
+function showBattle(record, { result, reward, elo, rated, replay, friendly, verified, battleId, aftermath, salvage, mySide = null, rare = false, elos = [], wild = false } = {}) {
   if (playing) { playing.stop(); playing = null; }
+  const intro = playIntro({
+    label: replay ? 'Replay' : friendly ? 'Friendly match' : wild ? 'Wild encounter' : rated === false ? 'Unrated match' : 'Ranked match',
+    left: introSide(record.fighters[0], elos[0]),
+    right: introSide(record.fighters[1], elos[1], wild),
+  });
   panel.hidden = true; hud.hidden = false; modal.hidden = true;
   const env = ENV_BY_ID[record.env] || ENV_BY_ID.city, legacy = record.v < 6;   // pre-v6 fights ran on the old arena rules
   const envBlurb = legacy ? (LEGACY_ENV_BY_ID[record.env]?.blurb || env.blurb) : env.blurb;
@@ -802,10 +809,10 @@ function showBattle(record, { result, reward, elo, rated, replay, friendly, veri
   if (stage && playBattle) {
     // the fighters' GLB models load lazily: hold the playback until both are in, so the battle never starts on a
     // procedural stand-in and pops. Until then `playing` is a stand-in that remembers stop / speed / skip.
-    const pend = { stopped: false, speed: 1, skip: false, stop() { this.stopped = true; }, setSpeed(s) { this.speed = s; }, skipToEnd() { this.skip = true; } };
+    const pend = { stopped: false, speed: 1, skip: false, stop() { this.stopped = true; intro.skip(); }, setSpeed(s) { this.speed = s; }, skipToEnd() { this.skip = true; intro.skip(); } };
     playing = pend;
     try { setEnv(record.env); } catch (e) { console.warn(e); }
-    Promise.resolve(stage.preload ? stage.preload(record.fighters) : null).catch(() => {}).then(() => {
+    Promise.all([Promise.resolve(stage.preload ? stage.preload(record.fighters) : null).catch(() => {}), intro.done]).then(() => {
       if (pend.stopped || playing !== pend) return;
       try {
         stage.setFighters(record.fighters[0], record.fighters[1]);
@@ -813,13 +820,23 @@ function showBattle(record, { result, reward, elo, rated, replay, friendly, veri
         if (pend.skip) playing.skipToEnd();
       } catch (e) { console.error(e); playing = textPlayback(record, onEvent, onDone); }
     });
-  } else playing = textPlayback(record, onEvent, onDone);
+  } else {
+    const pend = { stopped: false, stop() { this.stopped = true; intro.skip(); }, setSpeed() {}, skipToEnd() { intro.skip(); } };
+    playing = pend;
+    intro.done.then(() => { if (!pend.stopped && playing === pend) playing = textPlayback(record, onEvent, onDone); });
+  }
 
   hud.onclick = (e) => {
     const sp = e.target.closest('[data-speed]');
     if (sp) playing?.setSpeed(+sp.dataset.speed);
     if (e.target.id === 'skip') playing?.skipToEnd();
   };
+}
+
+// Intro-card subtitle for one fighter: "FRAME · ELO 1234", else the owner, else WILD.
+function introSide(f, elo, wild) {
+  const frame = FRAME_BY_ID[f.frame]?.name || '';
+  return { name: f.name, sub: [frame, elo != null ? `Elo ${elo}` : wild ? 'Wild' : f.owner].filter(Boolean).join(' · ') };
 }
 
 function textPlayback(record, onEvent, onDone) {

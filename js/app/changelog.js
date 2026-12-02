@@ -3,6 +3,10 @@
 // Rare Wild encounters are easter eggs: NEVER name them (or their signature moves) in player-facing text.
 export const CHANGELOG = [
   {
+    v: '1.14.0', date: '2026-12-01',
+    added: ['Every fight now opens with an intro card: the KAIJU CLASH title, a split-screen face-off with both fighters' names, then FIGHT! Tap anywhere to skip it.'],
+  },
+  {
     v: '1.13.0', date: '2026-11-23',
     added: [
       'Two new arenas: Verdant Hollow, a primeval jungle with strangling vines, and Sea of Tranquility, a crater on the Moon with meteor showers.',
