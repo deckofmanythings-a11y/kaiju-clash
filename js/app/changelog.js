@@ -4,7 +4,7 @@
 export const CHANGELOG = [
   {
     v: '1.14.0', date: '2026-12-01',
-    added: ['Every fight now opens with an intro card: the KAIJU CLASH title, a split-screen face-off with both fighters' names, then FIGHT! Tap anywhere to skip it.'],
+    added: ['Every fight now opens with an intro card: the KAIJU CLASH title, a split-screen face-off with the names of both fighters, then FIGHT! Tap anywhere to skip it.'],
   },
   {
     v: '1.13.0', date: '2026-11-23',

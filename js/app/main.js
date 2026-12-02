@@ -7,7 +7,7 @@ import { randomSeed, createRng } from '../engine/rng.js';
 import { INJURY_BY_ID, conditionOf, deathChance, healCost, applyInjuries } from '../data/injuries.js';
 import * as codes from './codes.js';
 import * as api from './api.js';
-import { CHANGELOG } from './changelog.js';
+import { CHANGELOG } from './changelog.js?v=14';
 import { playIntro } from './intro.js?v=1';
 import { codexHtml, renderAbilityList, statMath, abilityMath } from './codex.js?v=6';   // versioned: 1.13.0 arena format
 import { FT_ELO, FT_UNLOCK_COST, TUNE_STEP, TUNE_MAX, TUNE_MAX_PTS, tunePointCost, MOD_COST, RETUNE_COST, MODS, MOD_IDS, modAllowed, modAbility, allocNet, isRetune } from '../data/finetune.js?v=2';   // versioned: the 1.11.0 copy may be cached without isRetune
